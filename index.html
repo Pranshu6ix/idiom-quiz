@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>मुहावरा क्विज़ खेल - पहचानो तो जानें!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Tiro+Devanagari+Hindi&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Tiro Devanagari Hindi', sans-serif;
+            background-color: #0f0005;
+            background-image: 
+                radial-gradient(circle at center, #3d0014 0%, #0f0005 100%),
+                radial-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 0);
+            background-size: 100% 100%, 30px 30px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, rgba(128, 0, 32, 0.05) 50%, transparent 100%);
+            z-index: -1;
+            filter: blur(40px);
+            animation: float 15s infinite alternate ease-in-out;
+        }
+
+        body::before {
+            top: 10%;
+            left: 5%;
+        }
+
+        body::after {
+            bottom: 10%;
+            right: 5%;
+            animation-delay: -7s;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            100% { transform: translateY(40px) scale(1.2); }
+        }
+        
+        .game-container {
+            background: linear-gradient(180deg, #ffffff 0%, #fffbf2 100%);
+            width: 100%;
+            max-width: 850px;
+            border-radius: 24px;
+            box-shadow: 0 25px 55px rgba(0,0,0,0.65), 0 0 50px rgba(212, 175, 55, 0.25);
+            overflow: hidden;
+            position: relative;
+            border: 4px solid #d4af37;
+            z-index: 1;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #800020, #4a0011);
+            color: #d4af37;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+            border-bottom: 4px solid #d4af37;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-family: 'Tiro Devanagari Hindi', serif;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            flex-grow: 1;
+            text-align: center;
+        }
+        
+        .stats-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .score-badge, .timer-badge {
+            background: linear-gradient(135deg, #d4af37, #aa7c11);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border: 1px solid #fff;
+            white-space: nowrap;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e5dcc6;
+            width: 100%;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #aa7c11, #d4af37);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .content {
+            padding: 40px 30px;
+            text-align: center;
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .screen {
+            display: none;
+            width: 100%;
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #800020, #4a0011);
+            color: #d4af37;
+            border: 2px solid #d4af37;
+            padding: 14px 45px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(74, 0, 17, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+            font-family: 'Tiro Devanagari Hindi', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 10px 28px rgba(212, 175, 55, 0.5);
+            background: linear-gradient(135deg, #990026, #5c0015);
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            color: #666666;
+            border-color: #999999;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .feature-list {
+            text-align: left;
+            margin: 25px auto 35px auto;
+            max-width: 480px;
+            background: rgba(212, 175, 55, 0.08);
+            border-radius: 16px;
+            padding: 20px 25px;
+            border: 1px dashed #d4af37;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 15px;
+            color: #4a3b32;
+            line-height: 1.5;
+        }
+
+        .feature-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .feature-icon {
+            font-size: 18px;
+            line-height: 1;
+        }
+        
+        .lifeline-btn {
+            background: linear-gradient(135deg, #d4af37, #aa7c11);
+            color: #fff;
+            border: 2px solid #800020;
+            padding: 10px 24px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Tiro Devanagari Hindi', sans-serif;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+        
+        .lifeline-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #ffe259, #ffa751);
+            box-shadow: 0 6px 16px rgba(212, 175, 55, 0.5);
+        }
+        
+        .lifeline-btn:disabled {
+            background: #e0e0e0;
+            background-image: none;
+            color: #8c8c8c;
+            border-color: #b3b3b3;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+            opacity: 0.6;
+        }
+        
+        .visual-hint-box {
+            background: radial-gradient(circle, #fffdf6 0%, #fdf3d8 100%);
+            border: 3px double #d4af37;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 450px;
+            padding: 25px;
+            margin-bottom: 20px;
+            font-size: 55px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05), inset 0 0 15px rgba(212, 175, 55, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .question-text {
+            font-size: 24px;
+            color: #2c000e;
+            margin-bottom: 25px;
+            font-family: 'Tiro Devanagari Hindi', serif;
+            font-weight: bold;
+            line-height: 1.5;
+            text-align: center;
+            max-width: 650px;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+        
+        @media(max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 { font-size: 18px; }
+            .header { flex-direction: column; gap: 10px; }
+            .stats-container { width: 100%; justify-content: center; }
+        }
+        
+        .option-card {
+            background: #ffffff;
+            border: 2px solid #e2d7be;
+            border-radius: 16px;
+            padding: 20px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Tiro Devanagari Hindi', serif;
+            font-weight: 600;
+            color: #4a3b32;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            user-select: none;
+        }
+        
+        .option-card:hover:not(.disabled) {
+            background: #fffcee;
+            border-color: #d4af37;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 15px rgba(212, 175, 55, 0.15);
+        }
+        
+        .option-card.correct {
+            background: #e6f7ed !important;
+            border-color: #28a745 !important;
+            color: #155724 !important;
+            box-shadow: 0 6px 12px rgba(40, 167, 69, 0.15);
+        }
+        
+        .option-card.incorrect {
+            background: #fdf2f4 !important;
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+            box-shadow: 0 6px 12px rgba(220, 53, 69, 0.15);
+        }
+        
+        .option-card.hidden-option {
+            opacity: 0.1;
+            cursor: not-allowed;
+            pointer-events: none;
+            background: #f5f5f5;
+            border-color: #d9d9d9;
+            transform: scale(0.95);
+        }
+        
+        .next-container {
+            margin-top: 30px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .badge-container {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 10px auto 25px auto;
+            animation: pulse 2s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        
+        .badge-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0px 12px 20px rgba(0,0,0,0.3));
+        }
+        
+        .result-title {
+            font-size: 32px;
+            color: #800020;
+            font-family: 'Tiro Devanagari Hindi', serif;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .result-desc {
+            font-size: 18px;
+            color: #554444;
+            margin-bottom: 35px;
+            max-width: 580px;
+            line-height: 1.7;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="header">
+        <h1 id="header-title">मुहावरा क्विज़ खेल</h1>
+        <div class="stats-container">
+            <div class="timer-badge">समय: <span id="timer">00:00</span></div>
+            <div class="score-badge">स्कोर: <span id="score">0</span>/20</div>
+        </div>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+    
+    <div class="content">
+        <div id="start-screen" class="screen active">
+            <div class="visual-hint-box">👑🎯🔥</div>
+            <h2 class="question-text" style="font-size: 28px; line-height: 1.3; color: #800020;">शब्द-संग्राम:<br>क्या आपमें है 'मुहावरा सम्राट' बनने का दम?</h2>
+            
+            <p style="color: #4a3b32; font-size: 16px; max-width: 550px; line-height: 1.6; margin-top: 10px;">
+                यह कोई साधारण क्विज़ नहीं, बल्कि आपकी तीव्र बुद्धि और भाषा-ज्ञान की परम परीक्षा है! क्या आप हमारे द्वारा चुने गए <strong>२० सबसे कठिन और दिमाग हिला देने वाले प्रश्नों</strong> का सामना करने के लिए तैयार हैं?
+            </p>
+
+            <div class="feature-list">
+                <div class="feature-item">
+                    <span class="feature-icon">⚡</span>
+                    <span><strong>महा-चुनौती:</strong> २० असाधारण और बुद्धि की परीक्षा लेने वाले जटिल प्रश्न।</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">⏱️</span>
+                    <span><strong>समय की जंग:</strong> टिक-टिक करती घड़ी के खिलाफ रेस। क्या आप दबाव में सोच पाएंगे?</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">💡</span>
+                    <span><strong>संकटमोचक लाइफलाइन्स:</strong> कठिन परिस्थितियों से उबरने के लिए दो अभेद्य ५०-५० हथियार।</span>
+                </div>
+            </div>
+
+            <button class="btn" onclick="startGame()">चुनौती स्वीकार करें ➔</button>
+        </div>
+        
+        <div id="quiz-screen" class="screen">
+            <button class="lifeline-btn" id="lifeline-btn" onclick="useLifeline()">💡 50-50 लाइफलाइन इस्तेमाल करें (<span id="lifelines-left">2</span> बची)</button>
+            <div class="visual-hint-box" id="visual-clue">💡</div>
+            <div class="question-text" id="question-text">प्रश्न लोड हो रहा है...</div>
+            <div class="options-grid" id="options-grid"></div>
+            <div class="next-container">
+                <button class="btn" id="next-btn" onclick="nextQuestion()" style="display: none;">अगला प्रश्न ➡️</button>
+            </div>
+        </div>
+        
+        <div id="end-screen" class="screen">
+            <div class="badge-container">
+                <svg class="badge-svg" viewBox="0 0 200 200">
+                    <defs>
+                        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ffe259" />
+                            <stop offset="100%" stop-color="#ffa751" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 100,20 L 160,50 L 160,110 C 160,150 100,180 100,180 C 100,180 40,150 40,110 L 40,50 Z" fill="url(#goldGrad)" stroke="#aa7c11" stroke-width="4"/>
+                    <path d="M 100,30 L 148,56 L 148,108 C 148,140 100,166 100,166 C 100,166 52,140 52,108 L 52,56 Z" fill="#800020" />
+                    <path d="M 75,100 L 85,85 L 100,100 L 115,85 L 125,100 L 120,115 L 80,115 Z" fill="url(#goldGrad)" />
+                    <path d="M 30,140 L 170,140 L 160,165 L 140,155 L 100,165 L 60,155 L 40,165 Z" fill="#aa7c11" />
+                    <rect x="35" y="135" width="130" height="22" rx="3" fill="url(#goldGrad)" stroke="#ffdc73" stroke-width="1"/>
+                    <circle cx="100" cy="55" r="5" fill="#fff" />
+                    <circle cx="80" cy="62" r="4" fill="#fff" />
+                    <circle cx="120" cy="62" r="4" fill="#fff" />
+                </svg>
+            </div>
+            <h2 class="result-title" id="result-title">परिणाम</h2>
+            <p class="result-desc" id="result-desc">विवरण लोड हो रहा है...</p>
+            <button class="btn" onclick="restartGame()">शपथ दोहराएं (पुनः खेलें) 🔄</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const masterQuizData = [
+        { clues: "👍❌📣", question: "ऐन वक्त पर किसी काम के लिए साफ मना कर देना किस मुहावरे का अर्थ है?", options: ["उंगली उठाना", "अंगूठा दिखाना", "हाथ मलना", "कान भरना"], correct: 1 },
+        { clues: "🌙✨⏳", question: "बहुत दिनों के बाद दिखाई देने वाले व्यक्ति के लिए कौन सा मुहावरा सटीक है?", options: ["दिन में तारे देखना", "चाँद पर थूकना", "ईद का चाँद होना", "आसमान का तारा"], correct: 2 },
+        { clues: "🏃‍♂️💨💨", question: "पुलिस को देखते ही चोर 'नौ दो ग्यारह' हो गए। इसका सही अर्थ क्या है?", options: ["इकट्ठा होना", "भाग जाना", "गिनती करना", "छुप जाना"], correct: 1 },
+        { clues: "🪜🌌⭐", question: "असंभव या अत्यंत कठिन कार्य को कर दिखाने का दावा करने का मुहावरा है:", options: ["आसमान के तारे तोड़ना", "आसमान पर चढ़ना", "तारे गिनना", "हवा में उड़ना"], correct: 0 },
+        { clues: "🤬🔥💬", question: "गुस्से में बहुत कड़वी और क्रोधित बातें बोलने को क्या कहा जाता है?", options: ["अंगारे उगलना", "लोहे के चने चबाना", "खून का घूंट पीना", "आग में घी डालना"], correct: 0 },
+        { clues: "👁️❤️⭐", question: "जो बच्चा अपने माता-पिता को अत्यधिक प्रिय होता है, वह उनकी...", options: ["आँख का काँटा है", "आँखों का तारा है", "नाक का बाल है", "कान का कच्चा है"], correct: 1 },
+        { clues: "🧍‍♂️👖💪", question: "परीक्षा की तिथि घोषित होते ही रोहन ने 'कमर कस ली'। रेखांकित मुहावरे का अर्थ क्या है?", options: ["कपड़े बदलना", "तैयार हो जाना", "कमर दर्द होना", "बैठ जाना"], correct: 1 },
+        { clues: "🪔🍯🎉", question: "अत्यधिक खुशी और उत्सव मनाने के लिए कौन सा मुहावरा प्रयोग किया जाता है?", options: ["घी के दीए जलाना", "दिए तले अँधेरा", "पाँचों उंगलियाँ घी में होना", "फूलें न समाना"], correct: 0 },
+        { clues: "🍋🦷⚔️", question: "भारतीय सेना ने दुश्मनों को युद्ध में बुरी तरह हरा दिया। इसके लिए मुहावरा होगा:", options: ["लोहे के चने चबाना", "दांत खट्टे करना", "दांतों तले उंगली दबाना", "नाक चने चबाना"], correct: 1 },
+        { clues: "😤👃🛑", question: "शरारती बच्चों ने पूरे मोहल्ले को बहुत परेशान कर रखा है। इसके लिए सही मुहावरा है:", options: ["नाक कटना", "नाक में दम करना", "नाक रखना", "आँखें दिखाना"], correct: 1 },
+        { clues: "🙀🌧️📦", question: "कक्षा में डांट पड़ते ही शाम बिल्कुल सहम और डर गया। इसे कहेंगे:", options: ["भीगी बिल्ली बनना", "शेर की खाल में गधा", "दुम दबाकर भागना", "बिल्ली के गले में घंटी"], correct: 0 },
+        { clues: "🔩🥜🦷", question: "बहुत कठिन और अत्यधिक संघर्षपूर्ण कार्य को संपन्न करने का क्या अर्थ है?", options: ["दांत खट्टे करना", "लोहे के चने चबाना", "पत्थर की लकीर होना", "लोहा मानना"], correct: 1 },
+        { clues: "🐎🌪️🏃", question: "तेज़ रफ़्तार से दौड़ने वाली गाड़ी मानो...", options: ["आसमान से बातें करती है", "हवा से बातें करती है", "जमीन पर रेंगती है", "धूल उड़ाती है"], correct: 1 },
+        { clues: "👂🤫👤", question: "किसी के खिलाफ पीठ पीछे चुपके से गलत बातें भरकर भड़काने को कहते हैं:", options: ["कान का कच्चा होना", "कान भरना", "कान पर जूँ न रेंगना", "कान खड़े होना"], correct: 1 },
+        { clues: "🖐️🍯💰", question: "जिस व्यक्ति को चारों तरफ से केवल लाभ ही लाभ हो रहा हो, उसकी:", options: ["पाँचों उंगलियाँ घी में हैं", "एक और एक ग्यारह हैं", "उंगली टेढ़ी है", "हाथ खाली हैं"], correct: 0 },
+        { clues: "🧎‍♂️🎨📏", question: "जो व्यक्ति बिना सोचे-समझे केवल पुरानी रूढ़ियों और लकीरों पर ही चलता रहता है, उसे कहते हैं:", options: ["लकीर का फकीर", "सीधा साधा", "रास्ते का पत्थर", "अंधों में काना राजा"], correct: 0 },
+        { clues: "🥱🦟❌", question: "पूरा दिन बिना किसी काम के बेकार बैठे रहने के लिए कौन सा व्यंग्यात्मक मुहावरा है?", options: ["मक्खियाँ मारना", "हाथ पर हाथ धरे बैठना", "समय काटना", "अंगूठा चूसना"], correct: 0 },
+        { clues: "🛌🐎💤", question: "परीक्षा ख़त्म होते ही छात्र बिल्कुल निश्चिंत होकर गहरी नींद सो गए। मुहावरा बताइए:", options: ["चादर तानकर सोना", "घोड़े बेचकर सोना", "चैन की बंसी बजाना", "आँखें मूँदना"], correct: 1 },
+        { clues: "🧠🪨❌", question: "विपत्ति के समय इंसान की बुद्धि पूरी तरह काम करना बंद कर देती है, मानो उसकी:", options: ["अक्ल पर पत्थर पड़ गया हो", "सिर पर भूत सवार हो", "अक्ल चरने गई हो", "खोपड़ी खाली हो"], correct: 0 },
+        { clues: "👦🗣️☁️", question: "बच्चों ने शोर मचाकर पूरे घर में बहुत कोहराम मचा रखा है। इसके लिए मुहावरा है:", options: ["आसमान सिर पर उठाना", "घर को स्वर्ग बनाना", "दीवारें हिलाना", "सिर मुड़ाना"], correct: 0 },
+
+        // 20 Brand New Questions
+        { clues: "🧂🩹😭", question: "दुखी व्यक्ति को और अधिक परेशान करने या दुख बढ़ाने के लिए किस मुहावरे का उपयोग किया जाता है?", options: ["जले पर नमक छिड़कना", "घाव पर मरहम लगाना", "आँसू बहाना", "सिर मुड़वाना"], correct: 0 },
+        { clues: "🦁🥩🦴", question: "मुसीबत का डटकर सामना करना या किसी बेहद साहसी काम को करने का क्या अर्थ है?", options: ["शेर का दिल होना", "मौत के कुएँ में कूदना", "शेर के मुँह में हाथ डालना", "लोहा मनवाना"], correct: 2 },
+        { clues: "🐔🛖👑", question: "अल्पज्ञानी या कम योग्य व्यक्तियों के बीच थोड़ा जानने वाले का बहुत आदर होने का मुहावरा:", options: ["अंधों में काना राजा", "ऊँट के मुँह में जीरा", "घर की मुर्गी दाल बराबर", "खोदा पहाड़ निकली चुहिया"], correct: 0 },
+        { clues: "💧🦬🌾", question: "मूर्ख व्यक्ति को उपदेश देना या उस पर कोई प्रभाव न पड़ने के लिए सटीक मुहावरा:", options: ["भैंस के आगे बीन बजाना", "दीवार से सिर टकराना", "पत्थर का दिल होना", "अंधे के आगे रोना"], correct: 0 },
+        { clues: "🐪🧂👅", question: "ज़रूरत की तुलना में बहुत ही कम वस्तु मिलने की स्थिति को क्या कहते हैं?", options: ["ऊँट के मुँह में जीरा", "राई का पहाड़ बनाना", "तिल का ताड़ करना", "मुँह की खाना"], correct: 0 },
+        { clues: "⛰️🐁🔍", question: "अत्यधिक कठिन और विशाल परिश्रम के बाद बहुत ही साधारण या छोटा फल मिलने पर कौन सा मुहावरा सही बैठता है?", options: ["खोदा पहाड़ निकली चुहिया", "आसमान से गिरा खजूर में अटका", "राई का पहाड़ बनाना", "ऊँट के मुँह में जीरा"], correct: 0 },
+        { clues: "🦶🪓🌳", question: "अपनी मूर्खता से स्वयं का ही भारी नुकसान कर बैठने को क्या कहते हैं?", options: ["अपने पैरों पर कुल्हाड़ी मारना", "सिर मुड़ाते ही ओले पड़ना", "आग में घी डालना", "कब्र खोदना"], correct: 0 },
+        { clues: "🌊🥤🏺", question: "असंभव आकांक्षा रखना या बहुत ही सीमित साधनों से अत्यंत विशाल कार्य करने की कोशिश करना:", options: ["गागर में सागर भरना", "कुएँ का मेंढक होना", "नदी नाव संयोग", "आँखों में धूल झोंकना"], correct: 0 },
+        { clues: "🐔🥫🍚", question: "पास की मूल्यवान वस्तु या व्यक्ति को महत्वहीन समझने की प्रवृत्ति को दर्शाने वाला मुहावरा:", options: ["घर की मुर्गी दाल बराबर", "अंधों में काना राजा", "खोदा पहाड़ निकली चुहिया", "बिल्ली के भाग से छींका टूटना"], correct: 0 },
+        { clues: "🌪️🚪🛌", question: "एक बड़ी मुसीबत से छूटकर तुरंत दूसरी बड़ी मुसीबत में फंस जाने की स्थिति क्या कहलाती है?", options: ["आसमान से गिरा खजूर में अटका", "सिर मुड़ाते ही ओले पड़ना", "कुएँ से निकलकर खाई में गिरना", "ये सभी सही हैं"], correct: 3 },
+        { clues: "🐔🥚🪺", question: "प्रारंभ होते ही किसी काम में तुरंत बाधा या विघ्न आ जाने को क्या कहा जाता है?", options: ["सिर मुड़ाते ही ओले पड़ना", "रंग में भंग पड़ना", "पाँव उखड़ना", "हाथ पाँव फूलना"], correct: 0 },
+        { clues: "👁️💨🌫️", question: "धोखा देने या चालाकी से किसी की नज़रों से बचकर कुछ चुरा लेने को कहते हैं:", options: ["आँखों में धूल झोंकना", "आँखें चुराना", "आँखें फेरना", "आँखें खुलना"], correct: 0 },
+        { clues: "🌶️👄🔥", question: "किसी बात को बहुत अधिक बढ़ा-चढ़ाकर और मिर्च-मसाला लगाकर पेश करना:", options: ["तिल का ताड़ बनाना", "राई का पहाड़ बनाना", "नमक-मिर्च लगाना", "ये सभी सही हैं"], correct: 3 },
+        { clues: "🐸🌊🕳️", question: "सीमित ज्ञान या अत्यंत संकुचित अनुभव रखने वाले व्यक्ति के लिए कौन सा व्यंग्य है?", options: ["कुएँ का मेंढक होना", "पानी-पानी होना", "बहती गंगा में हाथ धोना", "कीचड़ उछालना"], correct: 0 },
+        { clues: "🌊🤝🧼", question: "अवसर का भरपूर लाभ उठाने या बहते हुए प्रवाह के साथ अपना काम निकाल लेने को कहते हैं:", options: ["बहती गंगा में हाथ धोना", "गंगा नहाना", "हाथ साफ करना", "लोहा गर्म होना"], correct: 0 },
+        { clues: "🩸💦🥤", question: "कड़ा परिश्रम करना या सफलता पाने के लिए अपना सर्वस्व झोंक देने को कहते हैं:", options: ["खून-पसीना एक करना", "खून का घूंट पीना", "पसीने से तर होना", "लोहे के चने चबाना"], correct: 0 },
+        { clues: "🤫🌾🔇", question: "अत्यधिक शर्मिंदा होना या लज्जित होकर बिल्कुल बेअसर हो जाने का क्या मुहावरा है?", options: ["पानी-पानी होना", "मुँह छिपाना", "काटो तो खून नहीं", "हवाइयाँ उड़ना"], correct: 0 },
+        { clues: "💀🥩☠️", question: "अत्यधिक डर जाना, जिसके कारण चेहरे का रंग पूरी तरह उड़ जाए या बेदम महसूस हो:", options: ["काटो तो खून नहीं", "हवाइयाँ उड़ना", "गीगी बंधना", "खून सूखना"], correct: 0 },
+        { clues: "🪞👅🤫", question: "बिना सोचे-समझे किसी बात पर तुरंत हामी भर देना या चापलूसी करने के लिए कौन सा मुहावरा है?", options: ["हाँ में हाँ मिलाना", "तलवे चाटना", "जी हुज़ूरी करना", "ये सभी सही हैं"], correct: 3 },
+        { clues: "🦅👁️🎯", question: "किसी चीज़ को बहुत ही बारीकी, सतर्कता और पैनी नज़र से देखते रहने को कहते हैं:", options: ["चील जैसी निगाह रखना", "गिद्ध दृष्टि रखना", "आँख गड़ाना", "बाज की नज़र रखना"], correct: 1 }
+    ];
+
+    let quizData = []; 
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+    let currentShuffledOptions = [];
+    
+    let timerInterval = null;
+    let totalSeconds = 0;
+    
+    let lifelinesLeft = 2;
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function startGame() {
+        let tempPool = [...masterQuizData];
+        shuffleArray(tempPool);
+        quizData = tempPool.slice(0, 20);
+        
+        currentQuestionIndex = 0;
+        score = 0;
+        lifelinesLeft = 2;
+        totalSeconds = 0;
+        
+        document.getElementById('score').innerText = score;
+        document.getElementById('lifelines-left').innerText = lifelinesLeft;
+        document.getElementById('lifeline-btn').disabled = false;
+        
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('end-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        
+        startTimer();
+        showQuestion();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        document.getElementById('timer').innerText = "00:00";
+        timerInterval = setInterval(() => {
+            totalSeconds++;
+            let mins = Math.floor(totalSeconds / 60);
+            let secs = totalSeconds % 60;
+            document.getElementById('timer').innerText = 
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+    }
+
+    function formatTime(totalSecs) {
+        let mins = Math.floor(totalSecs / 60);
+        let secs = totalSecs % 60;
+        if (mins > 0) {
+            return `<strong>${mins} मिनट और ${secs} सेकंड</strong>`;
+        }
+        return `<strong>${secs} सेकंड</strong>`;
+    }
+
+    function showQuestion() {
+        answered = false;
+        document.getElementById('next-btn').style.display = 'none';
+        
+        let lifelineBtn = document.getElementById('lifeline-btn');
+        if (lifelinesLeft > 0) {
+            lifelineBtn.disabled = false;
+            lifelineBtn.innerHTML = `💡 50-50 लाइफलाइन इस्तेमाल करें (<span id="lifelines-left">${lifelinesLeft}</span> बची)`;
+        } else {
+            lifelineBtn.disabled = true;
+            lifelineBtn.innerHTML = `❌ सभी लाइफलाइन्स समाप्त!`;
+        }
+        
+        let q = quizData[currentQuestionIndex];
+        document.getElementById('visual-clue').innerText = q.clues;
+        document.getElementById('question-text').innerText = `प्रश्न ${currentQuestionIndex + 1}: ${q.question}`;
+        
+        let progressPercent = (currentQuestionIndex / quizData.length) * 100;
+        document.getElementById('progress').style.width = `${progressPercent}%`;
+        
+        let optionsGrid = document.getElementById('options-grid');
+        optionsGrid.innerHTML = '';
+        
+        let mappedOptions = q.options.map((text, index) => {
+            return { text: text, originalIndex: index };
+        });
+        
+        shuffleArray(mappedOptions);
+        currentShuffledOptions = mappedOptions;
+        
+        currentShuffledOptions.forEach((opt, idx) => {
+            let card = document.createElement('div');
+            card.className = 'option-card';
+            card.innerText = opt.text;
+            card.dataset.shuffledIndex = idx;
+            
+            card.onmouseenter = () => {
+                if (!answered && !card.classList.contains('hidden-option')) {
+                    playTone(1200, 'triangle', 0.015, 0.02);
+                }
+            };
+            
+            card.onclick = () => selectOption(idx, card);
+            optionsGrid.appendChild(card);
+        });
+    }
+
+    function useLifeline() {
+        if (answered || lifelinesLeft <= 0) return;
+        
+        let q = quizData[currentQuestionIndex];
+        let domCards = document.getElementsByClassName('option-card');
+        
+        let incorrectIndices = [];
+        currentShuffledOptions.forEach((opt, idx) => {
+            if (opt.originalIndex !== q.correct) {
+                incorrectIndices.push(idx);
+            }
+        });
+        
+        shuffleArray(incorrectIndices);
+        let toRemove = incorrectIndices.slice(0, 2);
+        
+        toRemove.forEach(idx => {
+            domCards[idx].classList.add('hidden-option');
+        });
+        
+        lifelinesLeft--;
+        
+        let lifelineBtn = document.getElementById('lifeline-btn');
+        if (lifelinesLeft > 0) {
+            lifelineBtn.innerHTML = `💡 50-50 लाइफलाइन इस्तेमाल करें (<span id="lifelines-left">${lifelinesLeft}</span> बची)`;
+            lifelineBtn.disabled = true; 
+        } else {
+            lifelineBtn.innerHTML = `❌ सभी लाइफलाइन्स समाप्त!`;
+            lifelineBtn.disabled = true; 
+        }
+        
+        playTone(350, 'triangle', 0.2, 0.05); 
+    }
+
+    function selectOption(selectedIndex, cardElement) {
+        if (answered || cardElement.classList.contains('hidden-option')) return;
+        answered = true;
+        
+        document.getElementById('lifeline-btn').disabled = true;
+        
+        let q = quizData[currentQuestionIndex];
+        let domCards = document.getElementsByClassName('option-card');
+        let chosenOption = currentShuffledOptions[selectedIndex];
+        
+        if (chosenOption.originalIndex === q.correct) {
+            cardElement.classList.add('correct');
+            score++;
+            document.getElementById('score').innerText = score;
+            playTone(523.25, 'triangle', 0.15, 0.08); 
+        } else {
+            cardElement.classList.add('incorrect');
+            
+            for (let i = 0; i < currentShuffledOptions.length; i++) {
+                if (currentShuffledOptions[i].originalIndex === q.correct) {
+                    domCards[i].classList.add('correct');
+                    break;
+                }
+            }
+            playTone(180, 'sine', 0.25, 0.12); 
+        }
+        
+        document.getElementById('next-btn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            showQuestion();
+        } else {
+            showEndScreen();
+        }
+    }
+
+    function showEndScreen() {
+        stopTimer();
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('end-screen').classList.add('active');
+        document.getElementById('progress').style.width = '100%';
+        
+        let titleEl = document.getElementById('result-title');
+        let descEl = document.getElementById('result-desc');
+        let finalTimeStr = formatTime(totalSeconds);
+        
+        if (score === 20) {
+            titleEl.innerText = "👑 मुकुट आपका हुआ, मुहावरा सम्राट! 👑";
+            descEl.innerHTML = `अतुलनीय! अद्भुत! आपने केवल ${finalTimeStr} की बिजली जैसी रफ़्तार से सभी <strong>२० चक्रों</strong> को भेदकर इतिहास रच दिया। आपकी इस महान विजय और असाधारण भाषाई महारत के सम्मान में आपको <strong>'मुहावरा सम्राट'</strong> की सर्वोच्च उपाधि से अलंकृत किया जाता है!`;
+        } else if (score >= 15) {
+            titleEl.innerText = "⚔️ महा-योद्धा की दहाड़! ⚔️";
+            descEl.innerHTML = `शानदार रणकौशल! आपने समय चक्र को रोकते हुए केवल ${finalTimeStr} में <strong>${score}/20</strong> का अभेद्य स्कोर खड़ा किया है। मुकुट आपसे बस कुछ ही कदम दूर है। क्या आप एक और प्रयास में इतिहास बदलने और पूर्ण विजय पाने को तैयार हैं?`;
+        } else {
+            titleEl.innerText = "🔥 चिंगारी अभी बाकी है! 🔥";
+            descEl.innerHTML = `युद्ध अभी समाप्त नहीं हुआ है! आपने हार न मानते हुए ${finalTimeStr} में <strong>${score}/20</strong> का साहसी प्रयास किया। अपनी वैचारिक तलवार की धार को और तेज़ कीजिए, नया अनुभव बटोरिए, और इस साम्राज्य के असली हकदार बनने के लिए पुनः चढ़ाई कीजिए!`;
+        }
+    }
+
+    function restartGame() {
+        document.getElementById('end-screen').classList.remove('active');
+        startGame();
+    }
+
+    function playTone(freq, type, duration, volume = 0.08) {
+        try {
+            let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            let oscillator = audioCtx.createOscillator();
+            let gainNode = audioCtx.createGain();
+            
+            oscillator.type = type;
+            oscillator.frequency.value = freq;
+            gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+</script>
+
+</body>
+</html>
